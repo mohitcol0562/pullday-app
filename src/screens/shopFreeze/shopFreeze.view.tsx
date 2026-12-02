@@ -49,21 +49,23 @@ export function ShopFreezeView({
             A held freeze automatically covers one missed day instead of breaking your streak.
           </Text>
 
-          {purchaseState === 'succeeded' ? (
-            <View style={[styles.feedback, styles.feedbackGood]}>
-              <Text style={styles.feedbackText}>Freeze purchased!</Text>
-            </View>
-          ) : null}
-          {purchaseState === 'failed' ? (
-            <View style={[styles.feedback, styles.feedbackBad]}>
-              <Text style={styles.feedbackText}>Purchase failed — please try again.</Text>
-            </View>
-          ) : null}
-          {purchaseState === 'cancelled' ? (
-            <View style={styles.feedback}>
-              <Text style={styles.feedbackText}>Purchase cancelled.</Text>
-            </View>
-          ) : null}
+          <View style={styles.feedbackSlot}>
+            {purchaseState === 'succeeded' ? (
+              <View style={[styles.feedback, styles.feedbackGood]}>
+                <Text style={styles.feedbackText}>Freeze purchased!</Text>
+              </View>
+            ) : null}
+            {purchaseState === 'failed' ? (
+              <View style={[styles.feedback, styles.feedbackBad]}>
+                <Text style={styles.feedbackText}>Purchase failed — please try again.</Text>
+              </View>
+            ) : null}
+            {purchaseState === 'cancelled' ? (
+              <View style={styles.feedback}>
+                <Text style={styles.feedbackText}>Purchase cancelled.</Text>
+              </View>
+            ) : null}
+          </View>
 
           <TouchableOpacity
             style={[styles.priceButton, (atMax || isPending) && styles.priceButtonDisabled]}

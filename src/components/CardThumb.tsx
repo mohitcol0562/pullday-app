@@ -19,7 +19,7 @@ export function CardThumb({ imageUrl, owned }: CardThumbProps) {
       <FastImage
         source={{ uri: imageUrl, priority: FastImage.priority.normal, cache: FastImage.cacheControl.immutable }}
         style={styles.image as never}
-        resizeMode={FastImage.resizeMode.cover}
+        resizeMode={FastImage.resizeMode.contain}
         onLoadStart={() => setIsLoading(true)}
         onLoad={(_: OnLoadEvent) => setIsLoading(false)}
       />

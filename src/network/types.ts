@@ -55,6 +55,7 @@ export interface StreakStatus {
   lastCompletedDay: string | null;
   secondsUntilNextDay: number;
   freezesAvailable: number;
+  missedDays: number;
 }
 
 export interface PurchaseResult {

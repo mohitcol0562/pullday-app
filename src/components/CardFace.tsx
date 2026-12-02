@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { COLORS } from '../constants/colors';
 import { Card } from '../network/types';
+import { formatCardMeta } from '../utils/formatCardMeta';
 
 interface CardFaceProps {
   card: Card;
@@ -27,7 +28,7 @@ export function CardFace({ card }: CardFaceProps) {
           // structurally match this project's resolved react-native FlexStyle
           // (a type-resolution quirk, not a real incompatibility at runtime).
           style={styles.image as never}
-          resizeMode={FastImage.resizeMode.cover}
+          resizeMode={FastImage.resizeMode.contain}
         />
         <View style={styles.gameBadge}>
           <Text style={styles.gameBadgeText}>{formatGame(card.game)}</Text>
@@ -37,7 +38,7 @@ export function CardFace({ card }: CardFaceProps) {
             {card.name}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {card.setName} · #{card.number}
+            {formatCardMeta([card.setName, card.number && `#${card.number}`])}
           </Text>
         </View>
       </View>

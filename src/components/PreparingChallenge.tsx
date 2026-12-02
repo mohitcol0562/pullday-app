@@ -10,18 +10,10 @@ interface PreparingChallengeProps {
   onReady: () => void;
 }
 
-// If an image stalls (slow network, CDN hiccup) we still let the user in
-// rather than trapping them on the loading screen forever.
-const SAFETY_TIMEOUT_MS = 15000;
+const SAFETY_TIMEOUT_MS = 8000;
 
-// Warms FastImage's persistent (immutable) disk cache for every card in
-// today's challenge before the user can swipe, so card rendering is instant
-// and survives app restarts. FastImage.preload() is fire-and-forget with no
-// completion signal, so instead we mount the images hidden and count their
-// onLoad/onError callbacks — that gives a precise "all ready" moment.
 export function PreparingChallenge({ uris, onReady }: PreparingChallengeProps) {
-  const total = uris.length;
-  const settledRef = useRef(0);
+  const [firstUri, ...restUris] = uris;
   const doneRef = useRef(false);
 
   const finish = useCallback(() => {
@@ -33,41 +25,43 @@ export function PreparingChallenge({ uris, onReady }: PreparingChallengeProps) {
   }, [onReady]);
 
   useEffect(() => {
-    if (total === 0) {
+    if (!firstUri) {
       finish();
       return;
     }
     const timer = setTimeout(finish, SAFETY_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [total, finish]);
+  }, [firstUri, finish]);
 
-  const handleSettled = useCallback(() => {
-    settledRef.current += 1;
-    if (settledRef.current >= total) {
-      finish();
+  useEffect(() => {
+    if (restUris.length === 0) {
+      return;
     }
-  }, [total, finish]);
+    FastImage.preload(
+      restUris.map(uri => ({ uri, cache: FastImage.cacheControl.immutable })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restUris.join(',')]);
 
   return (
     <View style={styles.container}>
       <ActivityIndicator color={COLORS.text} />
       <Text style={styles.label}>Preparing today's challenge…</Text>
 
-      <View style={styles.hidden} pointerEvents="none">
-        {uris.map(uri => (
+      {firstUri ? (
+        <View style={styles.hidden} pointerEvents="none">
           <FastImage
-            key={uri}
             source={{
-              uri,
+              uri: firstUri,
               cache: FastImage.cacheControl.immutable,
               priority: FastImage.priority.high,
             }}
             style={styles.hiddenImage as never}
-            onLoad={handleSettled}
-            onError={handleSettled}
+            onLoad={finish}
+            onError={finish}
           />
-        ))}
-      </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -84,7 +78,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.textMuted,
   },
-  // Kept 1x1 and off-screen (not 0x0) so FastImage still performs the fetch.
   hidden: {
     position: 'absolute',
     top: -9999,

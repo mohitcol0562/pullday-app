@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { MOCK_CARDS } from './cards';
+import { addDays, dateKey } from './dateUtils';
 
 const STATE_KEY_PREFIX = 'pullday-server-state:';
 const ACCOUNTS_KEY = 'pullday-known-accounts';
@@ -23,16 +24,6 @@ export interface KnownAccount {
   displayName: string;
 }
 
-function dateKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(key: string, days: number): string {
-  const date = new Date(`${key}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return dateKey(date);
-}
-
 function ownedIdsForCount(count: number): string[] {
   return MOCK_CARDS.slice(0, count).map(card => card.id);
 }
@@ -43,9 +34,6 @@ interface SeedAccountDef {
   buildState: () => ServerState;
 }
 
-// Each seed account demonstrates a distinct app state for QA/demo purposes.
-// `buildState` is a factory (not a static object) so relative dates
-// (today/yesterday) resolve at seed time, not at module-load time.
 const SEED_ACCOUNT_DEFS: SeedAccountDef[] = [
   {
     email: 'new@pullday.test',
@@ -194,9 +182,6 @@ export async function registerKnownAccount(account: KnownAccount): Promise<void>
   await AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
 }
 
-// Seeds the demo accounts on first launch only — if a seed account's state
-// already exists in AsyncStorage (e.g. progress made by the user), it is
-// left untouched so real progress is never overwritten.
 export async function seedTestAccounts(): Promise<void> {
   const knownAccounts = await getKnownAccounts();
   const knownEmails = new Set(knownAccounts.map(account => account.email));

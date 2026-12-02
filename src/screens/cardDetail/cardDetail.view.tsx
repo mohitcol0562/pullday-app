@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PriceSparkline } from '../../components/PriceSparkline';
 import { COLORS } from '../../constants/colors';
 import { Rarity } from '../../network/types';
+import { formatCardMeta } from '../../utils/formatCardMeta';
 import { styles } from './styles';
 import { CardDetailViewProps } from './type';
 
@@ -46,7 +47,7 @@ export function CardDetailView({ card, isLoading, onBack }: CardDetailViewProps)
               // structurally match this project's resolved react-native FlexStyle
               // (a type-resolution quirk, not a real incompatibility at runtime).
               style={styles.image as never}
-              resizeMode={FastImage.resizeMode.cover}
+              resizeMode={FastImage.resizeMode.contain}
               onLoadStart={() => setIsImageLoading(true)}
               onLoad={(_: OnLoadEvent) => setIsImageLoading(false)}
             />
@@ -59,7 +60,7 @@ export function CardDetailView({ card, isLoading, onBack }: CardDetailViewProps)
 
           <Text style={styles.name}>{card.name}</Text>
           <Text style={styles.meta}>
-            {card.setName} · #{card.number} · {card.year}
+            {formatCardMeta([card.setName, card.number && `#${card.number}`, String(card.year)])}
           </Text>
 
           <View

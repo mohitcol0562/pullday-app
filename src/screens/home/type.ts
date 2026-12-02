@@ -16,6 +16,7 @@ export interface HomeViewProps {
   answeredCount: number;
   completedToday: boolean;
   isBroken: boolean;
+  missedDays: number;
   freezesAvailable: number;
   cards: Card[];
   feedback: HomeFeedback | null;

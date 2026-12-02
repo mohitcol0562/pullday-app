@@ -87,8 +87,13 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.textMuted,
   },
-  feedback: {
+  feedbackSlot: {
     marginTop: 20,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  feedback: {
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,

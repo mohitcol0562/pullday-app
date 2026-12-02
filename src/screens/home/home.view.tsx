@@ -22,6 +22,7 @@ export function HomeView({
   answeredCount,
   completedToday,
   isBroken,
+  missedDays,
   freezesAvailable,
   cards,
   feedback,
@@ -71,8 +72,8 @@ export function HomeView({
         <View style={styles.centered}>
           <Text style={styles.brokenTitle}>Your {currentStreak}-day streak broke</Text>
           <Text style={styles.brokenHint}>
-            You missed a day. Use a freeze to pick up right where you left off, or restart
-            fresh.
+            You missed {missedDays === 1 ? 'a day' : `${missedDays} days`}. Use a freeze to pick
+            up right where you left off, or restart fresh.
           </Text>
 
           {freezesAvailable > 0 ? (
@@ -96,15 +97,17 @@ export function HomeView({
         </View>
       ) : (
         <>
-          {feedback ? (
-            <View style={[styles.feedback, feedback.correct ? styles.feedbackGood : styles.feedbackBad]}>
-              <Text style={styles.feedbackText}>
-                {feedback.correct ? 'Correct!' : `Wrong — it was ${feedback.rarity}`}
-              </Text>
-            </View>
-          ) : null}
-
           <View style={styles.challengeArea}>
+            {feedback ? (
+              <View
+                pointerEvents="none"
+                style={[styles.feedback, feedback.correct ? styles.feedbackGood : styles.feedbackBad]}>
+                <Text style={styles.feedbackText}>
+                  {feedback.correct ? 'Correct!' : `Wrong — it was ${feedback.rarity}`}
+                </Text>
+              </View>
+            ) : null}
+
             <ChallengeSwiper cards={cards} onAnswer={onAnswer} onSwipedAll={onSwipedAll} />
           </View>
 

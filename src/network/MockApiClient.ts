@@ -1,6 +1,7 @@
 import { MAX_FREEZES } from '../constants/freeze';
 import { ApiClient } from './ApiClient';
 import { MOCK_CARDS, getMockCard } from './mock/cards';
+import { addDays, dateKey, daysBetweenKeys, msUntilNextLocalMidnight } from './mock/dateUtils';
 import {
   ServerState as DiskState,
   getKnownAccounts,
@@ -21,27 +22,6 @@ import {
 
 const CHALLENGE_SIZE = 8;
 
-function dateKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(key: string, days: number): string {
-  const date = new Date(`${key}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return dateKey(date);
-}
-
-function msUntilNextUtcMidnight(): number {
-  const now = new Date();
-  const next = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-  );
-  return next.getTime() - now.getTime();
-}
-
-// In-memory mirror of the per-user disk state (ServerState), with array
-// fields rehydrated into Sets for the same ergonomics the original
-// single-account implementation had.
 interface ActiveState {
   ownedCardIds: Set<string>;
   currentStreak: number;
@@ -93,9 +73,6 @@ export class MockApiClient implements ApiClient {
   private loadedEmail: string | null = null;
   private state: ActiveState = freshActiveState();
 
-  // Loads the active user's state from AsyncStorage into memory, once per
-  // active-user switch. All public methods that touch user state call this
-  // first so data never bleeds between accounts.
   private async ensureLoaded(): Promise<void> {
     if (!this.activeEmail || this.loadedEmail === this.activeEmail) {
       return;
@@ -113,18 +90,21 @@ export class MockApiClient implements ApiClient {
   }
 
   private buildStreakStatus(): StreakStatus {
+    const missedDays =
+      this.state.broken && this.state.lastCompletedDay
+        ? Math.max(1, daysBetweenKeys(this.state.lastCompletedDay, dateKey(new Date())) - 1)
+        : 0;
+
     return {
       currentStreak: this.state.currentStreak,
       status: this.state.broken ? 'broken' : 'active',
       lastCompletedDay: this.state.lastCompletedDay,
-      secondsUntilNextDay: Math.round(msUntilNextUtcMidnight() / 1000),
+      secondsUntilNextDay: Math.round(msUntilNextLocalMidnight() / 1000),
       freezesAvailable: this.state.freezesAvailable,
+      missedDays,
     };
   }
 
-  // On a fully missed day, hold the streak/collection and flag it as
-  // broken rather than resetting anything here — the user resolves it via
-  // restartStreak() or useFreeze() (the win-back flow).
   private runStreakCheck(): void {
     const today = dateKey(new Date());
     const yesterday = addDays(today, -1);
@@ -291,7 +271,6 @@ export class MockApiClient implements ApiClient {
     return { status: 'succeeded', freezesAvailable: this.state.freezesAvailable };
   }
 
-  // Win-back option 1: give up the held streak/collection and start over.
   async restartStreak(): Promise<StreakStatus> {
     await this.ensureLoaded();
     this.state.currentStreak = 0;
@@ -303,8 +282,6 @@ export class MockApiClient implements ApiClient {
     return this.buildStreakStatus();
   }
 
-  // Win-back option 2: spend a held freeze to cover the missed day — the
-  // streak and collection are preserved and today's challenge re-opens.
   async useFreeze(): Promise<StreakStatus> {
     await this.ensureLoaded();
     if (this.state.freezesAvailable <= 0) {

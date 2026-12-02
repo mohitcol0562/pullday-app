@@ -10,10 +10,8 @@ interface ChallengeSwiperProps {
   onSwipedAll: () => void;
 }
 
-// Owns which of the 8 cards is currently on top; everything else is
-// SwipeCard's job. If the active card gets replaced out from under a
-// pending gesture (shouldn't happen — see SwipeCard's hasAnswered guard)
-// the `key` below forces a clean remount rather than stale shared values.
+function noop() {}
+
 export function ChallengeSwiper({ cards, onAnswer, onSwipedAll }: ChallengeSwiperProps) {
   const [index, setIndex] = useState(0);
 
@@ -31,13 +29,15 @@ export function ChallengeSwiper({ cards, onAnswer, onSwipedAll }: ChallengeSwipe
   };
 
   const current = cards[index];
+  const next = cards[index + 1];
   if (!current) {
     return null;
   }
 
   return (
     <View style={styles.arena}>
-      <SwipeCard key={current.id} card={current} onSwiped={handleSwiped} />
+      {next ? <SwipeCard key={next.id} card={next} stackIndex={1} onSwiped={noop} /> : null}
+      <SwipeCard key={current.id} card={current} stackIndex={0} onSwiped={handleSwiped} />
     </View>
   );
 }

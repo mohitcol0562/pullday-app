@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Alert, Image } from 'react-native';
+import { Alert } from 'react-native';
 
 import { SCREENS } from '../../constants/screens';
 import { RootStackParamList } from '../../navigation/types';
@@ -22,9 +22,6 @@ export function HomeContainer() {
   const [revealCard, setRevealCard] = useState<Card | null>(null);
   const [isPreparing, setIsPreparing] = useState(false);
   const [prefetchUris, setPrefetchUris] = useState<string[]>([]);
-  // The card set we've already prefetched for; prevents the loading screen
-  // from firing again once the user has started (or on an unrelated refetch),
-  // while still re-firing for a genuinely new challenge (next day / restart).
   const prefetchedSignatureRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -38,8 +35,6 @@ export function HomeContainer() {
     setAnsweredCount(data.challenge.answers.length);
     setCompletedToday(data.challenge.completed);
 
-    // Only prefetch when today's challenge is fresh — not started (still on
-    // the first card), not already done, and not in the broken/win-back state.
     const isFreshChallenge =
       data.challenge.answers.length === 0 &&
       !data.challenge.completed &&
@@ -76,7 +71,6 @@ export function HomeContainer() {
 
       if (result.challenge.rewardCardId) {
         const reward = await apiClient.getCard(result.challenge.rewardCardId);
-        Image.prefetch(reward.imageUrl).catch(() => {});
         setRevealCard(reward);
       }
     }
@@ -130,6 +124,7 @@ export function HomeContainer() {
       answeredCount={answeredCount}
       completedToday={completedToday}
       isBroken={data?.streak.status === 'broken'}
+      missedDays={data?.streak.missedDays ?? 0}
       freezesAvailable={data?.streak.freezesAvailable ?? 0}
       cards={data?.remainingCards ?? []}
       feedback={feedback}

@@ -41,5 +41,6 @@ export const styles = StyleSheet.create({
   },
   cellWrapper: {
     flex: 1,
+    maxWidth: '33.3334%',
   },
 });

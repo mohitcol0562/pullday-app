@@ -32,13 +32,13 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   feedback: {
+    position: 'absolute',
+    top: SPACING.sm,
     alignSelf: 'center',
-    marginTop: SPACING.xs,
-    marginBottom: SPACING.xs,
     paddingHorizontal: SPACING.md + 2,
     paddingVertical: SPACING.xs + 2,
     borderRadius: 10,
-    zIndex: 1,
+    zIndex: 2,
   },
   feedbackGood: {
     backgroundColor: '#EAF3DE',
