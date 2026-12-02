@@ -3,19 +3,26 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '../../components/AppHeader';
 import { ChallengeSwiper } from '../../components/ChallengeSwiper';
+import { PreparingChallenge } from '../../components/PreparingChallenge';
 import { RevealOverlay } from '../../components/RevealOverlay';
 import { StreakTimer } from '../../components/StreakTimer';
 import { COLORS } from '../../constants/colors';
+import { SPACING } from '../../constants/spacing';
 import { styles } from './styles';
 import { HomeViewProps } from './type';
 
 export function HomeView({
   isLoading,
+  isPreparing,
+  prefetchUris,
+  onPrefetchComplete,
   currentStreak,
   secondsUntilNextDay,
   totalCount,
   answeredCount,
   completedToday,
+  isBroken,
+  freezesAvailable,
   cards,
   feedback,
   revealCard,
@@ -25,8 +32,10 @@ export function HomeView({
   onStreakDayRollover,
   onOpenShop,
   onLogout,
+  onRestartStreak,
+  onUseFreeze,
 }: HomeViewProps) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
 
   if (isLoading) {
     return (
@@ -36,9 +45,17 @@ export function HomeView({
     );
   }
 
+  if (isPreparing) {
+    return (
+      <View style={[styles.container, { paddingTop: top }]}>
+        <PreparingChallenge uris={prefetchUris} onReady={onPrefetchComplete} />
+      </View>
+    );
+  }
+
   return (
-    <View style={[styles.container, { paddingTop: top + 12 }]}>
-      <AppHeader onOpenShop={onOpenShop} />
+    <View style={[styles.container, { paddingTop: top + SPACING.md, paddingBottom: Math.max(bottom, SPACING.md) }]}>
+      <AppHeader onOpenShop={onOpenShop} onLogout={onLogout} />
 
       <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>Card Challenge</Text>
@@ -46,14 +63,33 @@ export function HomeView({
           streak={currentStreak}
           secondsRemaining={secondsUntilNextDay}
           onExpire={onStreakDayRollover}
+          showCountdown={!completedToday && !isBroken}
         />
       </View>
 
-      <TouchableOpacity style={styles.logout} onPress={onLogout}>
-        <Text style={styles.logoutText}>Log out</Text>
-      </TouchableOpacity>
+      {isBroken ? (
+        <View style={styles.centered}>
+          <Text style={styles.brokenTitle}>Your {currentStreak}-day streak broke</Text>
+          <Text style={styles.brokenHint}>
+            You missed a day. Use a freeze to pick up right where you left off, or restart
+            fresh.
+          </Text>
 
-      {completedToday ? (
+          {freezesAvailable > 0 ? (
+            <TouchableOpacity style={styles.primaryButton} onPress={onUseFreeze}>
+              <Text style={styles.primaryButtonText}>Use a freeze to win it back</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity style={styles.primaryButton} onPress={onOpenShop}>
+              <Text style={styles.primaryButtonText}>Buy a freeze to win it back</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity style={styles.secondaryButton} onPress={onRestartStreak}>
+            <Text style={styles.secondaryButtonText}>Restart streak from 0</Text>
+          </TouchableOpacity>
+        </View>
+      ) : completedToday ? (
         <View style={styles.centered}>
           <Text style={styles.doneTitle}>Today's challenge is done</Text>
           <Text style={styles.doneHint}>Come back tomorrow for the next one.</Text>

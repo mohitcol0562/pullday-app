@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { COLORS } from '../../constants/colors';
+import { SPACING } from '../../constants/spacing';
 
 export const styles = StyleSheet.create({
   container: {
@@ -11,8 +12,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    paddingHorizontal: 20,
-    marginTop: 8,
+    paddingHorizontal: SPACING.xl,
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.xs,
   },
   sectionTitle: {
     fontSize: 18,
@@ -31,12 +33,11 @@ export const styles = StyleSheet.create({
   hint: {
     fontSize: 12,
     color: COLORS.textMuted,
-    marginTop: 12,
+    marginTop: SPACING.md,
   },
   grid: {
-    paddingHorizontal: 11,
-    paddingTop: 12,
-    paddingBottom: 20,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.md,
   },
   cellWrapper: {
     flex: 1,

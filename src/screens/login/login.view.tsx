@@ -57,7 +57,10 @@ export function LoginView({
           )}
         </TouchableOpacity>
 
-        <Text style={styles.hint}>Defaults prefilled for the demo</Text>
+        <Text style={styles.hint}>
+          Defaults prefilled for the demo. Other test accounts (new@, done@, freeze@, broken@,
+          collector@pullday.test) share the password "pullday123".
+        </Text>
       </View>
     </KeyboardAvoidingView>
   );

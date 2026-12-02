@@ -7,6 +7,7 @@ interface StreakTimerProps {
   streak: number;
   secondsRemaining: number;
   onExpire?: () => void;
+  showCountdown?: boolean;
 }
 
 function formatCountdown(totalSeconds: number): string {
@@ -17,7 +18,12 @@ function formatCountdown(totalSeconds: number): string {
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 }
 
-export function StreakTimer({ streak, secondsRemaining, onExpire }: StreakTimerProps) {
+export function StreakTimer({
+  streak,
+  secondsRemaining,
+  onExpire,
+  showCountdown = true,
+}: StreakTimerProps) {
   const [remaining, setRemaining] = useState(secondsRemaining);
 
   useEffect(() => {
@@ -41,7 +47,9 @@ export function StreakTimer({ streak, secondsRemaining, onExpire }: StreakTimerP
   return (
     <View style={styles.container}>
       <Text style={styles.streak}>Streak: {streak}</Text>
-      <Text style={styles.countdown}>{formatCountdown(remaining)} left today</Text>
+      {showCountdown ? (
+        <Text style={styles.countdown}>{formatCountdown(remaining)} left today</Text>
+      ) : null}
     </View>
   );
 }

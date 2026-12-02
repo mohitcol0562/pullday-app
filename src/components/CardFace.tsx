@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { COLORS } from '../constants/colors';
 import { Card } from '../network/types';
@@ -20,7 +21,14 @@ export function CardFace({ card }: CardFaceProps) {
   return (
     <View style={styles.shadowWrapper}>
       <View style={styles.card}>
-        <Image source={{ uri: card.imageUrl }} style={styles.image} resizeMode="cover" />
+        <FastImage
+          source={{ uri: card.imageUrl, cache: FastImage.cacheControl.immutable }}
+          // FastImage ships its own narrower `ImageStyle` type that doesn't
+          // structurally match this project's resolved react-native FlexStyle
+          // (a type-resolution quirk, not a real incompatibility at runtime).
+          style={styles.image as never}
+          resizeMode={FastImage.resizeMode.cover}
+        />
         <View style={styles.gameBadge}>
           <Text style={styles.gameBadgeText}>{formatGame(card.game)}</Text>
         </View>

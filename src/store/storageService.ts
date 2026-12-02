@@ -11,17 +11,12 @@ interface AuthSlice {
   clearSession: () => void;
 }
 
-interface CollectionSlice {
-  ownedCardIds: string[];
-  setOwnedCardIds: (ids: string[]) => void;
-}
-
 interface HydrationSlice {
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
 }
 
-type StorageState = AuthSlice & CollectionSlice & HydrationSlice;
+type StorageState = AuthSlice & HydrationSlice;
 
 export const useStorageService = create<StorageState>()(
   persist(
@@ -29,10 +24,7 @@ export const useStorageService = create<StorageState>()(
       token: null,
       user: null,
       setSession: (token, user) => set({ token, user }),
-      clearSession: () => set({ token: null, user: null, ownedCardIds: [] }),
-
-      ownedCardIds: [],
-      setOwnedCardIds: ownedCardIds => set({ ownedCardIds }),
+      clearSession: () => set({ token: null, user: null }),
 
       hasHydrated: false,
       setHasHydrated: hasHydrated => set({ hasHydrated }),
@@ -43,7 +35,6 @@ export const useStorageService = create<StorageState>()(
       partialize: state => ({
         token: state.token,
         user: state.user,
-        ownedCardIds: state.ownedCardIds,
       }),
       onRehydrateStorage: () => state => {
         state?.setHasHydrated(true);

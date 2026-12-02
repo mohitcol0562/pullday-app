@@ -1,10 +1,5 @@
-import { User } from '../types';
+import { DEFAULT_PASSWORD } from './serverStore';
 
+// Prefilled default for the login form — the "today" demo account.
 export const MOCK_EMAIL = 'today@pullday.test';
-export const MOCK_PASSWORD = 'pullday123';
-
-export const MOCK_USER: User = {
-  id: 'mock-user-1',
-  email: MOCK_EMAIL,
-  displayName: 'Today Tester',
-};
+export const MOCK_PASSWORD = DEFAULT_PASSWORD;

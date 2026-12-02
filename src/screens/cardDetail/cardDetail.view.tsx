@@ -20,7 +20,7 @@ function formatPrice(cents: number): string {
 }
 
 export function CardDetailView({ card, isLoading, onBack }: CardDetailViewProps) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const [isImageLoading, setIsImageLoading] = useState(true);
 
   return (
@@ -36,7 +36,9 @@ export function CardDetailView({ card, isLoading, onBack }: CardDetailViewProps)
           <ActivityIndicator color={COLORS.text} />
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, { paddingBottom: styles.scroll.paddingBottom + bottom }]}
+          showsVerticalScrollIndicator={false}>
           <View style={styles.imageWrapper}>
             <FastImage
               source={{ uri: card.imageUrl, cache: FastImage.cacheControl.immutable }}

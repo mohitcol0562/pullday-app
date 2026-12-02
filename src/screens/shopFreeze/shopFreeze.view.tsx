@@ -19,12 +19,12 @@ export function ShopFreezeView({
   onBuy,
   onCancel,
 }: ShopFreezeViewProps) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const atMax = freezesAvailable !== undefined && freezesAvailable >= maxFreezes;
   const isPending = purchaseState === 'pending';
 
   return (
-    <View style={[styles.container, { paddingTop: top }]}>
+    <View style={[styles.container, { paddingTop: top, paddingBottom: bottom }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack}>
           <Text style={styles.backText}>‹ Back</Text>

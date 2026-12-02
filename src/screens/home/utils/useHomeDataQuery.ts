@@ -10,10 +10,11 @@ export interface HomeData {
 }
 
 export async function loadHomeData(): Promise<HomeData> {
-  const [challenge, streak] = await Promise.all([
-    apiClient.getTodayChallenge(),
-    apiClient.getStreak(),
-  ]);
+  // Sequential, not Promise.all: both calls read-modify-write the same
+  // per-user state (async load from AsyncStorage, mutate, persist), so
+  // running them concurrently could race and clobber each other's write.
+  const streak = await apiClient.getStreak();
+  const challenge = await apiClient.getTodayChallenge();
 
   const answeredIds = new Set(challenge.answers.map(answer => answer.cardId));
   const remainingIds = challenge.cardIds.filter(id => !answeredIds.has(id));

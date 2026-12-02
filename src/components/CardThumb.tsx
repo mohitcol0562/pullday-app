@@ -8,6 +8,8 @@ interface CardThumbProps {
   imageUrl: string;
   owned: boolean;
 }
+export const CARD_ASPECT_RATIO = 0.72;
+export const CARD_MARGIN = 5;
 
 export function CardThumb({ imageUrl, owned }: CardThumbProps) {
   const [isLoading, setIsLoading] = useState(true);
@@ -16,9 +18,6 @@ export function CardThumb({ imageUrl, owned }: CardThumbProps) {
     <View style={[styles.cell, !owned && styles.unowned]}>
       <FastImage
         source={{ uri: imageUrl, priority: FastImage.priority.normal, cache: FastImage.cacheControl.immutable }}
-        // FastImage ships its own narrower `ImageStyle` type that doesn't
-        // structurally match this project's resolved react-native FlexStyle
-        // (a type-resolution quirk, not a real incompatibility at runtime).
         style={styles.image as never}
         resizeMode={FastImage.resizeMode.cover}
         onLoadStart={() => setIsLoading(true)}
@@ -36,8 +35,8 @@ export function CardThumb({ imageUrl, owned }: CardThumbProps) {
 const styles = StyleSheet.create({
   cell: {
     flex: 1,
-    aspectRatio: 0.72,
-    margin: 5,
+    aspectRatio: CARD_ASPECT_RATIO,
+    margin: CARD_MARGIN,
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: COLORS.surface,

@@ -291,13 +291,26 @@ Three follow-ups on the Collection grid, all requested together:
 - **FlatList → `@shopify/flash-list`** — swapped the grid's `FlatList` for `FlashList` (v2) to fix visible blank cells during fast scrolling, a real virtualization artifact of `FlatList`'s own recycling at this row count. FlashList v2 has no native/pod dependency and needs no `estimatedItemSize`/`getItemLayout` — it measures and recycles automatically, so `collection.view.tsx` got simpler, not more complex (manual `cellWidth`/`cellHeight` math and `getItemLayout` were removed entirely). Verified on-device: real images render with owned/unowned dimming, no blank cells.
 - **Same loader on `CardDetail`'s hero image** — that screen was still using plain RN `Image` with no cache policy. Switched it to `FastImage` with the identical loading-overlay + `cacheControl.immutable` pattern as `CardThumb`, so the big image gets the same spinner-while-loading and caching behavior as the grid thumbnails.
 
-## Seed script (`pullday-be/scripts/seed.ts`, deterministic, one `TODAY` anchor, password `pullday123`)
-- `new@` — user only, no streak_state, no cards.
-- `today@` — streak 12, `last_completed_day = TODAY-1`, no challenge row for TODAY.
-- `done@` — streak 30, `last_completed_day = TODAY`, completed challenge row + reward card in user_cards.
-- `freeze@` — streak 7, `last_completed_day = TODAY-2` (one missed day), one `available` freeze. **Seed the raw gap** — let the live `checkAndApplyStreak` consume the freeze on first request (better demo than faking post-state).
-- `broken@` — streak 0, `streak_before_break=40`, `broken_at=TODAY-1`, `win_back_deadline=broken_at+48h`.
-- `collector@` — 300 user_cards (seeded-RNG sample), 45 binder_slots (5 pages × 9, from those 300).
+## Seed accounts (`pullday-be/scripts/seed.ts`, deterministic, one `TODAY` anchor, password `pullday123`)
+
+Exact test accounts and states, per the assignment brief:
+
+| Email | State |
+|---|---|
+| `new@pullday.test` | Brand new, nothing done |
+| `today@pullday.test` | 12-day streak, today's challenge not done yet |
+| `done@pullday.test` | 30-day streak, today already done |
+| `freeze@pullday.test` | 7-day streak, missed yesterday, owns 1 freeze |
+| `broken@pullday.test` | 40-day streak broke yesterday, win-back open |
+| `collector@pullday.test` | 300 cards owned, 5 binder pages filled |
+
+Translated to the actual seeded rows:
+- `new@pullday.test` — user only, no `streak_state`, no cards.
+- `today@pullday.test` — streak 12, `last_completed_day = TODAY-1`, no challenge row for TODAY yet.
+- `done@pullday.test` — streak 30, `last_completed_day = TODAY`, completed challenge row + reward card already in `user_cards`.
+- `freeze@pullday.test` — streak 7, `last_completed_day = TODAY-2` (missed yesterday), one `available` freeze. **Seed the raw gap** — let the live `checkAndApplyStreak` consume the freeze on first request (a better demo than faking the post-consumption state).
+- `broken@pullday.test` — streak 0, `streak_before_break = 40`, `broken_at = TODAY-1`, `win_back_deadline = broken_at + 48h` (win-back window still open).
+- `collector@pullday.test` — 300 `user_cards` (seeded-RNG sample), 45 `binder_slots` (5 pages × 9, drawn from those 300).
 
 ---
 
@@ -323,8 +336,8 @@ Three follow-ups on the Collection grid, all requested together:
 ---
 
 ## Verification (end-to-end)
-- `freeze@` first `GET /streak` auto-consumes the freeze (streak intact).
-- `broken@` sees win-back offer; completing Stripe test payment restores streak to 40 via `/winback/confirm`; the webhook path (Stripe CLI forwarding, local) covers the app-killed-mid-3DS case.
+- `freeze@pullday.test` first `GET /streak` auto-consumes the freeze (streak intact).
+- `broken@pullday.test` sees win-back offer; completing Stripe test payment restores streak to 40 via `/winback/confirm`; the webhook path (Stripe CLI forwarding, local) covers the app-killed-mid-3DS case.
 - Kill app mid-challenge on a real device → relaunch resumes exact in-progress challenge.
 - Dev menu "advance time +1 day" then `GET /streak` reflects a missed day server-side.
 - Collection scrolls smoothly through ~2000 cards; rare/holo reveal animation doesn't drop frames on repeated pulls.

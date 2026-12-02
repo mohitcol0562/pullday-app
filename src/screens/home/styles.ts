@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { COLORS } from '../../constants/colors';
+import { SPACING } from '../../constants/spacing';
 
 export const styles = StyleSheet.create({
   container: {
@@ -11,15 +12,15 @@ export const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.xxl,
   },
   sectionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    paddingHorizontal: 20,
-    marginTop: 8,
-    marginBottom: 8,
+    paddingHorizontal: SPACING.xl,
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.sm,
   },
   sectionTitle: {
     fontSize: 18,
@@ -32,10 +33,10 @@ export const styles = StyleSheet.create({
   },
   feedback: {
     alignSelf: 'center',
-    marginTop: 4,
-    marginBottom: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    marginTop: SPACING.xs,
+    marginBottom: SPACING.xs,
+    paddingHorizontal: SPACING.md + 2,
+    paddingVertical: SPACING.xs + 2,
     borderRadius: 10,
     zIndex: 1,
   },
@@ -53,8 +54,8 @@ export const styles = StyleSheet.create({
   progressRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 8,
+    gap: SPACING.sm - 2,
+    marginTop: SPACING.sm,
   },
   dot: {
     width: 16,
@@ -69,8 +70,8 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 12,
     color: COLORS.textMuted,
-    marginTop: 6,
-    marginBottom: 12,
+    marginTop: SPACING.xs + 2,
+    marginBottom: SPACING.md,
   },
   doneTitle: {
     fontSize: 18,
@@ -80,17 +81,43 @@ export const styles = StyleSheet.create({
   doneHint: {
     fontSize: 13,
     color: COLORS.textMuted,
-    marginTop: 6,
+    marginTop: SPACING.xs + 2,
     textAlign: 'center',
   },
-  logout: {
-    position: 'absolute',
-    top: 0,
-    right: 20,
-    paddingVertical: 4,
+  brokenTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.text,
+    textAlign: 'center',
   },
-  logoutText: {
-    fontSize: 12,
+  brokenHint: {
+    fontSize: 13,
+    color: COLORS.textMuted,
+    marginTop: SPACING.xs + 2,
+    marginBottom: SPACING.xl,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  primaryButton: {
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.xxl,
+    borderRadius: 12,
+    backgroundColor: COLORS.accent,
+    minWidth: 240,
+    alignItems: 'center',
+  },
+  primaryButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.background,
+  },
+  secondaryButton: {
+    marginTop: SPACING.md,
+    paddingVertical: SPACING.sm,
+  },
+  secondaryButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
     color: COLORS.danger,
   },
 });

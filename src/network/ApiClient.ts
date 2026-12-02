@@ -20,4 +20,8 @@ export interface ApiClient {
   getCard(cardId: string): Promise<Card>;
   getStreak(): Promise<StreakStatus>;
   purchaseFreeze(idempotencyKey: string): Promise<PurchaseResult>;
+  restartStreak(): Promise<StreakStatus>;
+  useFreeze(): Promise<StreakStatus>;
+  setActiveUser(email: string): void;
+  clearActiveUser(): void;
 }
